@@ -2,7 +2,6 @@
 
 A high-performance, physically accurate simulation of a triple pendulum system built with Vanilla JavaScript and HTML5 Canvas. This project demonstrates chaotic behavior through Lagrangian mechanics and stable numerical integration.
 
-![Simulation Preview](https://via.placeholder.com/800x400.png?text=Triple+Pendulum+Simulation+Preview)
 
 ## 🚀 Features
 
