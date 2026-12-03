@@ -10,10 +10,28 @@ A high-performance, physically accurate simulation of a triple pendulum system b
 -   **Matrix Solver:** Utilizes a custom 3x3 matrix solver (Cramer's Rule) to solve the system $M(\theta)\ddot{\theta} = B(\theta, \dot{\theta})$ in real-time.
 -   **Chaotic Visualization:** Features a fading "butterfly effect" trail that tracks the path of the third bob.
 -   **Real-time Interaction:**
-    -   Adjust **Gravity**, **Masses**, and **Lengths** on the fly.
-    -   **Click and Drag** to manually perturb the system.
-    -   Reset or clear the trail at any time.
--   **Sub-stepping:** Performs multiple physics calculations per visual frame to maintain stability during high-velocity chaos.
+    -   Play / pause / single-step / reset, simulation **speed** (0.25×–4×) and physics **timestep**.
+    -   Edit **gravity, damping, masses, rod lengths and initial angles** with sliders or exact numbers.
+    -   **Drag any bob** (mouse, touch or pen) to pose the pendulum; the pose becomes the new start.
+    -   **Presets**: chaos demo, butterfly effect (three pendulums 0.001° apart), gentle swing, balanced on top, heavy tip, damped settle.
+    -   Trail on/off and trail length.
+    -   Live **energy readout** (kinetic, potential, total, drift) and divergence between near-identical pendulums.
+-   **Fixed-timestep loop:** Physics runs with a fixed step (default 1 ms) using a time accumulator, so the motion runs at real-time speed on 60 Hz, 120 Hz and 144 Hz displays alike.
+-   **Robustness:** NaN-safe integration with automatic sub-stepping at extreme speeds, wrapped angles for long runs, clamped parameters, high-DPI (Retina) canvas.
+-   **Responsive & accessible:** works on phones, labelled controls, keyboard shortcuts, visible focus, high-contrast colours.
+
+## ⌨️ Keyboard Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Space` | Play / pause |
+| `S` / `→` | Step one frame |
+| `R` | Reset |
+| `[` / `]` | Slower / faster |
+| `T` | Toggle trail |
+| `C` | Clear trail |
+| `1`–`6` | Presets |
+| `H` | Hide / show the control panel |
 
 ## 🛠️ Tech Stack
 
@@ -44,25 +62,43 @@ The final state is a weighted average of these four increments.
 
 ```text
 ├── index.html          # UI Layout & Canvas
-├── style.css           # Dark-themed styling
-└── src/
-    ├── math.js         # 3x3 Matrix & Determinant logic
-    ├── physics.js      # Lagrangian formulas & RK4 integrator
-    ├── renderer.js     # Coordinate conversion & Drawing
-    └── main.js         # Animation loop & Event handling
+├── style.css           # Dark-themed, responsive styling
+├── package.json        # Test script (no runtime dependencies)
+├── src/
+│   ├── math.js         # 3x3 Matrix & Determinant logic
+│   ├── physics.js      # Lagrangian formulas, RK4 integrator, energy
+│   ├── simulation.js   # Fixed-timestep loop, presets, multi-pendulum
+│   ├── renderer.js     # HiDPI canvas, metres→pixels, drawing, hit-testing
+│   └── main.js         # UI wiring, dragging, keyboard shortcuts
+└── test/               # node:test suites for the physics core
 ```
+
+Units are SI: lengths in metres, masses in kilograms, g in m/s².
 
 ## 🏃 How to Run
 
 1.  Clone the repository or download the source code.
-2.  Open `index.html` in any modern web browser.
+2.  Open `index.html` in any modern web browser (or serve the folder with any static server, e.g. `python -m http.server 5517`).
 3.  No build steps or dependencies required!
+
+## ✅ Tests
+
+Requires Node.js 18+ (no packages to install):
+
+```bash
+npm test
+```
+
+The tests check energy conservation without damping, energy loss with damping, the small-angle period
+against theory (simple pendulum and the slowest normal mode), stability at the default timestep,
+no NaN after 120 s of chaos, extreme initial angles and velocities, frame-rate independence and the presets.
 
 ## 🧪 Interaction Guide
 
 -   **Sliders:** Use the sidebar to change physical constants. Watch how decreasing gravity or increasing mass affects the momentum.
--   **Dragging:** Click and hold the mouse near the bobs to change the starting angle of the first rod.
--   **Chaos:** Try setting slightly different lengths and see how the path of the third bob completely diverges over time.
+-   **Dragging:** Grab any bob and move it; release to start from that pose.
+-   **Chaos:** Pick the *Butterfly effect* preset — three pendulums start 0.001° apart and end up on completely different paths within seconds.
+-   **Accuracy:** Raise the timestep to 10–20 ms and watch the energy drift readout grow.
 
 ---
 *Created as an exploration of chaos theory and numerical methods.*
